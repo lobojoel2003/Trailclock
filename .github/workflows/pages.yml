@@ -1,0 +1,55 @@
+name: Deploy demo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build web app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - id: pages
+        uses: actions/configure-pages@v5
+      - run: npm ci
+      - name: Build for ${{ steps.pages.outputs.base_url }}
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          TRAILCLOCK_BUILD: ${{ github.run_number }}
+        run: |
+          export TRAILCLOCK_COMMIT="${GITHUB_SHA::7}"
+          export TRAILCLOCK_VERSION="$(node -p "require('./package.json').version")"
+          npm run build:packages
+          npm run build -w @trailclock/web
+          # Single-page app: unknown paths fall back to the app shell.
+          cp apps/web/build/index.html apps/web/build/404.html
+          touch apps/web/build/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/web/build
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

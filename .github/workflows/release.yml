@@ -1,0 +1,123 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to (re)publish, e.g. v1.0.0
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: Verify
+    uses: ./.github/workflows/ci.yml
+
+  github-release:
+    name: GitHub release
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      TRAILCLOCK_BUILD: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check the tag matches package versions
+        run: |
+          VERSION="${TAG#v}"
+          for f in package.json packages/*/package.json apps/*/package.json; do
+            v=$(node -p "require('./$f').version")
+            if [ "$v" != "$VERSION" ]; then echo "::error file=$f::version $v does not match tag $TAG"; exit 1; fi
+          done
+          echo "TRAILCLOCK_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "TRAILCLOCK_COMMIT=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: npm run build
+      - name: Package artifacts
+        run: node scripts/package-release.mjs "$TRAILCLOCK_VERSION"
+      - name: Release notes
+        run: |
+          node scripts/release-notes.mjs "$TRAILCLOCK_VERSION" > notes.md
+          {
+            echo
+            echo "### Install"
+            echo
+            echo '```bash'
+            echo "docker run -d -p 8787:8787 -v trailclock:/data -e TRAILCLOCK_TOKEN=change-me ghcr.io/${GITHUB_REPOSITORY,,}:$TRAILCLOCK_VERSION"
+            echo '```'
+            echo
+            echo "Build $TRAILCLOCK_BUILD · commit $TRAILCLOCK_COMMIT · checksums in \`SHA256SUMS.txt\`."
+          } >> notes.md
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/* --clobber
+            gh release edit "$TAG" --notes-file notes.md
+          else
+            gh release create "$TAG" release/* --title "Trailclock $TRAILCLOCK_VERSION" --notes-file notes.md --verify-tag
+          fi
+
+  container:
+    name: Container image (GHCR)
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=semver,pattern={{version}},value=${{ env.TAG }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ env.TAG }}
+            type=semver,pattern={{major}},value=${{ env.TAG }}
+            type=raw,value=latest
+      - id: version
+        run: |
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            TRAILCLOCK_VERSION=${{ steps.version.outputs.version }}
+            TRAILCLOCK_BUILD=${{ github.run_number }}
+            TRAILCLOCK_COMMIT=${{ steps.version.outputs.commit }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

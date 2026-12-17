@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest an improvement, for example support for another race's rules
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Who runs into it (checkers, officials, mushers) and when?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like Trailclock to do?
+  - type: textarea
+    id: rules
+    attributes:
+      label: Race rules
+      description: If this is about a race's rules, quote or link the rule.

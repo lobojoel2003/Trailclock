@@ -1,0 +1,38 @@
+name: Bug report
+description: Something in Trailclock does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting. Please never paste race tokens or other secrets here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Load the demo race
+        2. Open the checkpoint log at …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and build
+      description: Shown on the Sync page under "This device" (for example v1.0.0 · build 42 · abc1234).
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      options: [Web app on a tablet or phone, Web app on a computer, Hub server, Rules library, Other]
+  - type: textarea
+    id: rules
+    attributes:
+      label: Race rules involved (if any)
+      description: For rest or standings problems, describe the rule and the times involved.
