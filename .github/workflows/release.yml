@@ -70,7 +70,7 @@ jobs:
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" release/* --clobber
-            gh release edit "$TAG" --notes-file notes.md
+            gh release edit "$TAG" --title "Trailclock $TRAILCLOCK_VERSION" --notes-file notes.md
           else
             gh release create "$TAG" release/* --title "Trailclock $TRAILCLOCK_VERSION" --notes-file notes.md --verify-tag
           fi
