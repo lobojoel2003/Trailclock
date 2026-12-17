@@ -1,0 +1,34 @@
+{
+  "name": "@trailclock/web",
+  "version": "1.0.0",
+  "description": "Trailclock offline-first checkpoint log and race dashboard (SvelteKit PWA).",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "imports": {
+    "#lib": "./src/lib",
+    "#lib/*": "./src/lib/*"
+  },
+  "private": true,
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "test:e2e": "playwright test --trace off"
+  },
+  "dependencies": {
+    "@lucide/svelte": "^1.93.0",
+    "@sqlite.org/sqlite-wasm": "3.55.0-build1",
+    "@trailclock/rules": "1.0.0",
+    "@trailclock/sync": "1.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@sveltejs/adapter-static": "^4.0.1",
+    "@sveltejs/kit": "^3.5.3",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "svelte": "^5.61.1",
+    "svelte-check": "^4.8.1",
+    "vite": "^8.4.4"
+  }
+}
