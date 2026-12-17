@@ -1,0 +1,35 @@
+{
+  "name": "@trailclock/sync",
+  "version": "1.0.0",
+  "description": "Conflict-free event log, sync protocol and compact satellite-message codec for Trailclock.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lobojoel2003/Trailclock.git",
+    "directory": "packages/sync"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@trailclock/rules": "1.0.0"
+  }
+}
