@@ -1,0 +1,17 @@
+# Run a Trailclock hub at race HQ:  TRAILCLOCK_TOKEN=choose-a-long-secret docker compose up -d
+services:
+  hub:
+    image: ghcr.io/lobojoel2003/trailclock:latest
+    build: .
+    restart: unless-stopped
+    ports:
+      - '8787:8787'
+    environment:
+      TRAILCLOCK_TOKEN: ${TRAILCLOCK_TOKEN:?set TRAILCLOCK_TOKEN to a long random secret}
+      # Allow a hosted copy of the web app (e.g. GitHub Pages) to sync with this hub.
+      TRAILCLOCK_CORS_ORIGINS: ${TRAILCLOCK_CORS_ORIGINS:-}
+    volumes:
+      - trailclock-data:/data
+
+volumes:
+  trailclock-data:

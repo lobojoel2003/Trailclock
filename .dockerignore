@@ -1,0 +1,14 @@
+.git
+.github
+**/node_modules
+**/dist
+**/build
+**/.svelte-kit
+**/test-results
+**/playwright-report
+coverage
+data
+release
+docs
+*.md
+!README.md
