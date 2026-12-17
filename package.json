@@ -1,0 +1,56 @@
+{
+  "name": "trailclock",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline-first checkpoint logs, rest checks and live standings for sled dog races.",
+  "license": "AGPL-3.0-only",
+  "homepage": "https://github.com/lobojoel2003/Trailclock#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lobojoel2003/Trailclock.git"
+  },
+  "bugs": {
+    "url": "https://github.com/lobojoel2003/Trailclock/issues"
+  },
+  "type": "module",
+  "workspaces": [
+    "packages/rules",
+    "packages/sync",
+    "apps/hub",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=22.17"
+  },
+  "scripts": {
+    "build:packages": "npm run build -w @trailclock/rules && npm run build -w @trailclock/sync",
+    "build": "npm run build:packages && npm run build -w @trailclock/hub && npm run build -w @trailclock/web",
+    "dev": "npm run build:packages && npm run dev -w @trailclock/web",
+    "hub": "node --disable-warning=ExperimentalWarning apps/hub/dist/main.js",
+    "start": "npm run build && npm run hub",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "npm run test:e2e -w @trailclock/web",
+    "check": "npm run build:packages && npm run check -w @trailclock/hub && npm run check -w @trailclock/web",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "screenshots": "node scripts/screenshots.mjs",
+    "icons": "node scripts/icons.mjs",
+    "version:bump": "node scripts/bump-version.mjs",
+    "release:notes": "node scripts/release-notes.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "eslint-plugin-svelte": "^3.24.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.8.1",
+    "prettier-plugin-svelte": "^3.4.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

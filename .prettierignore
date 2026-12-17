@@ -1,0 +1,13 @@
+node_modules
+dist
+build
+.svelte-kit
+coverage
+test-results
+playwright-report
+release
+package-lock.json
+LICENSE
+**/LICENSE
+*.svg
+*.png
