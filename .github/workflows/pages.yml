@@ -27,7 +27,7 @@ jobs:
           node-version: 24
           cache: npm
       - id: pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       - run: npm ci
       - name: Build for ${{ steps.pages.outputs.base_url }}
         env:
