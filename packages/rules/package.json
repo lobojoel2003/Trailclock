@@ -1,0 +1,40 @@
+{
+  "name": "@trailclock/rules",
+  "version": "1.0.0",
+  "description": "Race rules as configuration for sled dog races: mandatory rests, start differentials, dog limits, standings and rule checks.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "sideEffects": false,
+  "keywords": [
+    "sled-dog",
+    "mushing",
+    "race",
+    "timing",
+    "checkpoint",
+    "iditarod",
+    "standings"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lobojoel2003/Trailclock.git",
+    "directory": "packages/rules"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.json --noEmit"
+  }
+}
