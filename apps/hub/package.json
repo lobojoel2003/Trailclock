@@ -1,0 +1,20 @@
+{
+  "name": "@trailclock/hub",
+  "version": "1.0.0",
+  "description": "Trailclock sync hub: stores race logs in SQLite and serves the offline web app.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "trailclock-hub": "./dist/main.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.json --noEmit",
+    "start": "node --disable-warning=ExperimentalWarning dist/main.js"
+  },
+  "dependencies": {
+    "@trailclock/rules": "1.0.0",
+    "@trailclock/sync": "1.0.0"
+  }
+}
