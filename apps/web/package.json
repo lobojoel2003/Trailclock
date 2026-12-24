@@ -17,7 +17,7 @@
     "test:e2e": "playwright test --trace off"
   },
   "dependencies": {
-    "@lucide/svelte": "^1.93.0",
+    "@lucide/svelte": "^1.94.0",
     "@sqlite.org/sqlite-wasm": "3.55.0-build1",
     "@trailclock/rules": "1.0.0",
     "@trailclock/sync": "1.0.0"
